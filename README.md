@@ -74,6 +74,17 @@ The server only allows these steps in order (for example, Pending cannot jump to
 
 Maintenance records have no delete route at all.
 
+## Deploy the full app
+
+GitHub Pages can only host static files, so it cannot run this app's Express API or MongoDB connection. The included `render.yaml` deploys the React build and Express API together on Render; use MongoDB Atlas for the database.
+
+1. Create a MongoDB Atlas cluster and database user. Allow connections from your Render service in the Atlas network access settings.
+2. In Render, create a Blueprint from this GitHub repository and apply `render.yaml`.
+3. When prompted, set `MONGO_URI`, `MANAGER_EMAIL`, and `MANAGER_PASSWORD`. Use the Atlas connection string and a strong manager password. Render generates `JWT_SECRET`.
+4. Open the Render service URL. The client and API are served from the same origin.
+
+Uploaded photos are stored on the service's local disk by default. Configure persistent or object storage before relying on photo uploads long-term.
+
 ## Folder structure and what each file does
 ```
 FixIt/

@@ -352,6 +352,17 @@ app.put('/api/maintenance/:id', auth, managerOnly, async (req, res) => {
 // ---------- Unknown API routes ----------
 app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found' }));
 
+// In production, Express also serves the built Vite app from this service.
+const clientBuildDir = path.join(__dirname, '..', 'client', 'dist');
+const clientIndex = path.join(clientBuildDir, 'index.html');
+app.use(express.static(clientBuildDir));
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || !req.accepts('html') || !fs.existsSync(clientIndex)) return next();
+  res.sendFile(clientIndex, (err) => {
+    if (err) next(err);
+  });
+});
+
 // ---------- Error handler (catches any unexpected error so the server does not crash) ----------
 app.use((err, req, res, next) => {
   console.error(err);
